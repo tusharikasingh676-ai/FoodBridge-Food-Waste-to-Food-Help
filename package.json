@@ -1,0 +1,21 @@
+{
+  "name": "foodbridge",
+  "version": "1.0.0",
+  "description": "FoodBridge – Food Waste to Food Help. Social impact platform connecting surplus food donors, NGOs, and volunteers.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_runner.js"
+  },
+  "keywords": [
+    "food-rescue",
+    "sustainability",
+    "social-impact",
+    "zero-waste",
+    "ngo",
+    "smart-matching",
+    "esg"
+  ],
+  "author": "FoodBridge Team",
+  "license": "MIT"
+}

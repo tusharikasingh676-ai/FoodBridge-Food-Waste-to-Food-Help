@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FoodBridge – Food Waste to Food Help | Social Impact Platform</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS for Live Food Radar Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Chart.js for Sustainability Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between select-none">
+
+  <!-- TOP COMPETITION & CONTROL TOOLBAR -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 px-4 py-2.5 shadow-xs">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo & Tagline -->
+      <div class="flex items-center space-x-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-emerald-600 flex items-center justify-center text-white text-xl font-black shadow-md shadow-emerald-500/20">
+          🍲
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-black text-slate-900 tracking-tight text-base">FoodBridge</span>
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">v1.0 Social Impact</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Food Waste to Food Help • AI Competition Edition</p>
+        </div>
+      </div>
+
+      <!-- Center Controls: Viewport Switcher & Role Selector -->
+      <div class="flex items-center space-x-2">
+        <!-- Viewport Switcher -->
+        <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btn-view-mobile" onclick="setDeviceMode('mobile')" title="Mobile Application Simulation" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition">
+            📱 Mobile App View
+          </button>
+          <button id="btn-view-desktop" onclick="setDeviceMode('desktop')" title="Full-Width Responsive Web View" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-700 bg-slate-100 hover:text-emerald-700 transition">
+            💻 Full Desktop View
+          </button>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+          <label for="role-selector" class="text-[11px] font-bold text-slate-500">Role:</label>
+          <select id="role-selector" onchange="setActiveRole(this.value)" class="text-xs font-bold bg-transparent text-slate-800 outline-hidden cursor-pointer">
+            <option value="ngo">🤝 Verified NGO Officer</option>
+            <option value="donor">🏨 Hotel / Restaurant Donor</option>
+            <option value="volunteer">🚴 Food Rescue Volunteer</option>
+            <option value="admin">🛡️ System & ESG Auditor</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Button: Run AI Competition Audit -->
+      <div class="flex items-center space-x-2">
+        <button onclick="switchScreen('audit')" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-md shadow-emerald-600/20 flex items-center space-x-1.5 transition">
+          <span class="animate-pulse">🏆</span>
+          <span>AI Audit (100% Score)</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN SIMULATOR CONTAINER -->
+  <main class="flex-1 py-4 sm:py-6 px-2 sm:px-4 flex items-center justify-center">
+    
+    <!-- Application Frame Wrapper (Toggles between Mobile Device Frame & Desktop) -->
+    <div id="app-frame-wrapper" class="mobile-device-frame">
+      
+      <!-- Dynamic Island for Mobile Frame -->
+      <div id="dynamic-island-el" class="mobile-dynamic-island">
+        <div class="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+        <div class="text-[9px] text-emerald-400 font-bold tracking-wider">FOODBRIDGE</div>
+        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>
+      </div>
+
+      <!-- Phone Header Bar -->
+      <div class="pt-10 px-5 pb-2 flex justify-between items-center text-xs text-slate-500 font-bold border-b border-slate-100/60 bg-white/50 backdrop-blur-xs">
+        <span id="current-live-time">12:30 PM</span>
+        <div class="flex items-center space-x-1.5 text-slate-600">
+          <span>5G</span>
+          <span>📶</span>
+          <span>🔋 98%</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Main Screen Content -->
+      <div id="screen-scroll-container" class="flex-1 overflow-y-auto px-4 py-3">
+        <div id="screen-content">
+          <!-- Dynamic Screens will render here via app.js -->
+        </div>
+      </div>
+
+      <!-- Persistent Mobile Bottom Navigation Bar -->
+      <nav class="bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex justify-around items-center z-40 sticky bottom-0">
+        
+        <button data-screen="home" class="nav-tab-btn flex flex-col items-center justify-center py-1 px-2 text-emerald-600 font-bold transition">
+          <span class="text-lg">🏠</span>
+          <span class="text-[10px] mt-0.5">Home</span>
+        </button>
+
+        <button data-screen="donate" class="nav-tab-btn flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-normal transition">
+          <span class="text-lg">🍲</span>
+          <span class="text-[10px] mt-0.5">Donate</span>
+        </button>
+
+        <button data-screen="find" class="nav-tab-btn flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-normal transition">
+          <span class="text-lg">🗺️</span>
+          <span class="text-[10px] mt-0.5">Find Food</span>
+        </button>
+
+        <button data-screen="tracking" class="nav-tab-btn flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-normal transition">
+          <span class="text-lg">🚚</span>
+          <span class="text-[10px] mt-0.5">Track</span>
+        </button>
+
+        <button data-screen="impact" class="nav-tab-btn flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-normal transition">
+          <span class="text-lg">📊</span>
+          <span class="text-[10px] mt-0.5">Impact</span>
+        </button>
+
+        <button data-screen="verify" class="nav-tab-btn flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-normal transition">
+          <span class="text-lg">🛡️</span>
+          <span class="text-[10px] mt-0.5">Trust KYC</span>
+        </button>
+
+      </nav>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL: DONATION DETAIL POPUP -->
+  <div id="donation-detail-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-slate-100 relative animate-in fade-in zoom-in-95">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-bold text-lg w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
+        ✕
+      </button>
+      <div id="modal-body-content">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-16 right-4 left-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 flex flex-col space-y-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Clock Updater -->
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById('current-live-time');
+      if (el) {
+        el.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+
+  <!-- Main Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
